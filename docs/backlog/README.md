@@ -23,12 +23,12 @@
 - [CPS-008 — Requirements and traceability with sphinx-needs, sphinx-codelinks and ubCode](cps-008.md)
 
 ### In Progress
-- [CPS-023 — uat.ps1 swaps the installed release for the build and back, keeping the settings](cps-023.md)
-- [CPS-022 — A failed script keeps its window open](cps-022.md)
 - [CPS-019 — A release puts the Store-signed bundle on GitHub and in WinGet](cps-019.md)
 - [CPS-001 — Backlog refinement](cps-001.md)
 
 ### Done
+- [CPS-023 — uat.ps1 swaps the installed release for the build and back, keeping the settings](cps-023.md)
+- [CPS-022 — A failed script keeps its window open](cps-022.md)
 - [CPS-020 — The watcher's burst test does not fail on a slow CI runner](cps-020.md)
 - [CPS-016 — The title shows the file's extension](cps-016.md)
 - [CPS-013 — One build harness for gate, CI and UAT, with badges in the README](cps-013.md)

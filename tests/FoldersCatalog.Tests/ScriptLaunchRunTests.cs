@@ -149,4 +149,81 @@ public sealed class ScriptLaunchRunTests : IDisposable
         // pwsh on Windows writes redirected stdout in the OEM code page, which maps U+2019 to an apostrophe.
         Assert.Contains("s.ps1 exited with code 2.", output);
     }
+
+    private (string Path, string Folder) Batch(string fileName, string[] lines, string folderName = "scripts") =>
+        Script(fileName, string.Join("\r\n", lines) + "\r\n", folderName);
+
+    [WindowsFact]
+    public void Bat_ExitNonZero_NamesTheCode()
+    {
+        var (path, _) = Batch("fail.bat", ["@exit /b 3"]);
+
+        var (_, output) = Run(path);
+
+        Assert.Contains("fail.bat exited with code 3.", output);
+    }
+
+    [WindowsFact]
+    public void Cmd_ExitNonZero_NamesTheCode()
+    {
+        var (path, _) = Batch("fail.cmd", ["@exit /b 3"]);
+
+        var (_, output) = Run(path);
+
+        Assert.Contains("fail.cmd exited with code 3.", output);
+    }
+
+    [WindowsFact]
+    public void Bat_LastCommandFails_NamesTheCode()
+    {
+        var (path, _) = Batch("fail.bat", ["@echo off", "@cmd /c exit 4"]);
+
+        var (_, output) = Run(path);
+
+        Assert.Contains("fail.bat exited with code 4.", output);
+    }
+
+    [WindowsFact]
+    public void Bat_ExitZero_NoMessage()
+    {
+        var (path, _) = Batch("good.bat", ["@echo ok"]);
+
+        var (code, output) = Run(path);
+
+        Assert.Equal(0, code);
+        Assert.Contains("ok", output);
+        Assert.DoesNotContain("exited with code", output);
+    }
+
+    [WindowsFact]
+    public void Bat_PathWithSpecialCharacters_Runs()
+    {
+        var (path, _) = Batch("x & (y).cmd", ["@exit /b 2"], "a b & (c)");
+
+        var (_, output) = Run(path);
+
+        Assert.Contains("x & (y).cmd exited with code 2.", output);
+    }
+
+    [WindowsFact]
+    public void Bat_Arguments_Verbatim()
+    {
+        var (path, _) = Batch("args.bat", ["@echo [%~1][%~2]"]);
+
+        var (code, output) = Run(path, "one \"two three\"");
+
+        Assert.Equal(0, code);
+        Assert.Contains("[one][two three]", output);
+    }
+
+    [WindowsFact]
+    public void Bat_ExclamationMark_ArrivesVerbatim()
+    {
+        var (path, _) = Batch("bang!.bat", ["@echo [%~1]", "@exit /b 2"], "a!b");
+
+        var (_, output) = Run(path, "hi!");
+
+        Assert.Contains("[hi!]", output);
+        Assert.Contains("bang!.bat exited with code 2.", output);
+    }
 }

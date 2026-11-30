@@ -15,7 +15,8 @@ public static class ScriptLaunch
     /// it calls the script with the trimmed arguments verbatim, and on a non-zero exit code (or a
     /// terminating error) names the code and, when a person is at the console, waits for a key so
     /// the window stays open. A <c>.bat</c> or <c>.cmd</c> runs through <c>cmd.exe /s /c</c> with
-    /// the path quoted and the trimmed arguments verbatim.
+    /// the path quoted and the trimmed arguments verbatim, followed by a failure tail (see
+    /// <see cref="BatchFailureTail"/>).
     /// </summary>
     public static LaunchSpec For(string path, string arguments)
     {
@@ -25,8 +26,22 @@ public static class ScriptLaunch
 
         return kind == ".ps1"
             ? new LaunchSpec("pwsh", "-ExecutionPolicy Bypass -Command " + QuoteArgument(PowerShellCommand(path, tail)), folder)
-            : new LaunchSpec("cmd.exe", $"/s /c \"\"{path}\"{tail}\"", folder);
+            : new LaunchSpec("cmd.exe", $"/s /c \"\"{path}\"{tail}{BatchFailureTail(Path.GetFileName(path), tail.Length > 0)}\"", folder);
     }
+
+    /// <summary>
+    /// The cmd text after the script call: it reads the exit code at run time (<c>call set
+    /// CPS_EXIT=%^errorlevel%</c>; a plain <c>%errorlevel%</c> would expand while the line is
+    /// parsed, before the script runs), keeps the file name in an environment variable, and starts
+    /// a nested <c>cmd /v:on</c> that prints "name exited with code n." and pauses when the code is
+    /// not 0 (negative codes included). Delayed expansion is on only in the nested cmd, so the
+    /// outer line that holds the user's path and arguments keeps <c>!</c> verbatim, and
+    /// <c>&amp; ( ) ^</c> in the file name need no escaping. Without arguments, the first <c>&amp;</c>
+    /// follows the closing quote directly, so no space trails the path.
+    /// </summary>
+    private static string BatchFailureTail(string name, bool hasArguments) =>
+        (hasArguments ? " " : "") + "& call set CPS_EXIT=%^errorlevel%& set \"CPS_NAME=" + name + "\""
+        + " & cmd /d /v:on /c \"if !CPS_EXIT! neq 0 (echo(!CPS_NAME! exited with code !CPS_EXIT!.& pause)\"";
 
     /// <summary>
     /// The PowerShell command text that runs the script and reports a failure. <c>$ok = $?</c> sits on

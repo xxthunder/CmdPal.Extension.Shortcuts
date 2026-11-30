@@ -51,7 +51,7 @@ public sealed class ScriptLaunchTests
         var spec = ScriptLaunch.For(path, "stop");
 
         Assert.Equal("cmd.exe", spec.FileName);
-        Assert.Equal($"/s /c \"\"{path}\" stop\"", spec.Arguments);
+        Assert.StartsWith($"/s /c \"\"{path}\" stop", spec.Arguments);
         Assert.Equal(Path.GetDirectoryName(path), spec.WorkingDirectory);
     }
 
@@ -63,7 +63,7 @@ public sealed class ScriptLaunchTests
         var spec = ScriptLaunch.For(path, "stop");
 
         Assert.Equal("cmd.exe", spec.FileName);
-        Assert.Equal($"/s /c \"\"{path}\" stop\"", spec.Arguments);
+        Assert.StartsWith($"/s /c \"\"{path}\" stop", spec.Arguments);
         Assert.Equal(Path.GetDirectoryName(path), spec.WorkingDirectory);
     }
 
@@ -76,7 +76,36 @@ public sealed class ScriptLaunchTests
 
         var spec = ScriptLaunch.For(path, arguments);
 
-        Assert.Equal($"/s /c \"\"{path}\"\"", spec.Arguments);
+        Assert.StartsWith($"/s /c \"\"{path}\"", spec.Arguments);
+        Assert.False(spec.Arguments.StartsWith($"/s /c \"\"{path}\" ", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("x.bat", "stop")]
+    [InlineData("x.cmd", "stop")]
+    [InlineData("x.bat", "")]
+    [InlineData("x.cmd", "   ")]
+    public void For_BatchFile_WaitsWithPauseAndNeedsNoDelayedExpansion(string file, string arguments)
+    {
+        var spec = ScriptLaunch.For(In(Dir(), file), arguments);
+
+        Assert.Equal("cmd.exe", spec.FileName);
+        Assert.Contains("pause", spec.Arguments);
+        // The script itself runs in the outer cmd without delayed expansion; only a nested
+        // failure-message cmd may use /v:on (it reads env vars, not the script's path or arguments).
+        Assert.StartsWith("/s /c \"\"", spec.Arguments);
+    }
+
+    [Theory]
+    [InlineData("x.bat", "stop")]
+    [InlineData("x.cmd", "stop")]
+    [InlineData("x.bat", "")]
+    [InlineData("x.cmd", "")]
+    public void For_BatchFile_ReadsTheExitCodeWithoutTrailingSpace(string name, string args)
+    {
+        var spec = ScriptLaunch.For(In(Dir(), name), args);
+
+        Assert.Contains("CPS_EXIT=%^errorlevel%&", spec.Arguments);
     }
 
     [Fact]

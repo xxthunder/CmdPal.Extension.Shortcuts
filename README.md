@@ -119,18 +119,6 @@ dotnet run build.cs -- bundle
 
 ### Trying a development build
 
-Uninstall an installed release first: Windows does not register a development build over the
-Store-signed package of the same name, and `uat.ps1` then fails in `Add-AppxPackage` with
-`0x80073CF9` ("Rejecting a request to register from AppxBundleManifest.xml because the manifest
-is not in the package root"). Installed with Scoop:
-
-```powershell
-scoop uninstall cmdpal-shortcuts
-```
-
-Installed from the Store: `Get-AppxPackage karnomag.ShortcutsforCommandPalette | Remove-AppxPackage`.
-Afterwards, remove the development build (see below) and install the release again.
-
 On Windows, in PowerShell 7, check out the branch (or pull request) and deploy it:
 
 ```powershell
@@ -143,8 +131,23 @@ builds the extension through `build.cs`, registers its `AppxManifest.xml` and st
 again: the one that was running, or else the one Scoop installed (`scoop install extras/powertoys`).
 PowerToys starts Command Palette anew; one that kept running across a registration would list
 the extension twice. A registered development build runs in place from its `bin` folder, which
-is why the extension must be stopped before each build. Remove it with
-`Get-AppxPackage karnomag.ShortcutsforCommandPalette | Remove-AppxPackage`.
+is why the extension must be stopped before each build.
+
+Windows registers no development build over an installed package of the same name, neither the
+release nor an earlier development build (`0x80073CFB`). `uat.ps1` removes the installed one
+first: the release through `scoop uninstall cmdpal-shortcuts` when Scoop installed it, else with
+`Remove-AppxPackage`. Removing a package deletes its settings and argument history, so `uat.ps1`
+copies the package's `LocalState` to `%LOCALAPPDATA%\CmdPal.Extension.Shortcuts\uat-settings`
+before and into the new development build after.
+
+Back to the release after the UAT, with the development build's settings:
+
+```powershell
+.\uat.ps1 -Release
+```
+
+It removes the development build, installs the release through Scoop
+(`xxthunder-scoop-apps/cmdpal-shortcuts`) and copies the settings over the same way.
 
 ### Listing the catalogue
 

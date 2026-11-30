@@ -42,3 +42,24 @@ public sealed class UnixNonRootFactAttribute : FactAttribute
         }
     }
 }
+
+/// <summary>A fact that runs only where <c>pwsh</c> resolves on <c>PATH</c>; shows as skipped elsewhere.</summary>
+public sealed class PwshFactAttribute : FactAttribute
+{
+    public PwshFactAttribute()
+    {
+        if (!PwshOnPath())
+        {
+            Skip = "pwsh not on PATH";
+        }
+    }
+
+    private static bool PwshOnPath()
+    {
+        var names = OperatingSystem.IsWindows() ? new[] { "pwsh.exe", "pwsh.cmd" } : new[] { "pwsh" };
+        var path = Environment.GetEnvironmentVariable("PATH") ?? "";
+        return path
+            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .Any(dir => names.Any(name => File.Exists(Path.Combine(dir, name))));
+    }
+}

@@ -27,16 +27,20 @@ public sealed class ScriptLaunchTests
         Assert.False(ScriptLaunch.IsScript(path));
 
     [Fact]
-    public void For_Ps1_RunsPwshWithTheProfileInItsFolder()
+    public void For_Ps1_RunsPwshCommandInItsFolder()
     {
         var path = In(Dir(), "px-proxy.ps1");
 
         var spec = ScriptLaunch.For(path, "stop");
 
         Assert.Equal("pwsh", spec.FileName);
-        Assert.Equal($"-ExecutionPolicy Bypass -File \"{path}\" stop", spec.Arguments);
-        Assert.Equal(Path.GetDirectoryName(path), spec.WorkingDirectory);
+        Assert.StartsWith("-ExecutionPolicy Bypass -Command \"", spec.Arguments);
+        Assert.DoesNotContain("-File", spec.Arguments);
+        Assert.Contains("[Console]::ReadKey", spec.Arguments);
+        Assert.Contains("IsInputRedirected", spec.Arguments);
         Assert.DoesNotContain("-NoProfile", spec.Arguments);
+        Assert.DoesNotContain("cmd", spec.Arguments);
+        Assert.Equal(Path.GetDirectoryName(path), spec.WorkingDirectory);
     }
 
     [Fact]
@@ -64,8 +68,6 @@ public sealed class ScriptLaunchTests
     }
 
     [Theory]
-    [InlineData("x.ps1", "")]
-    [InlineData("x.ps1", "   ")]
     [InlineData("x.bat", "")]
     [InlineData("x.bat", "   ")]
     public void For_EmptyArguments_NoTrailingSpace(string file, string arguments)
@@ -74,18 +76,13 @@ public sealed class ScriptLaunchTests
 
         var spec = ScriptLaunch.For(path, arguments);
 
-        var expected = file.EndsWith(".ps1", StringComparison.Ordinal)
-            ? $"-ExecutionPolicy Bypass -File \"{path}\""
-            : $"/s /c \"\"{path}\"\"";
-        Assert.Equal(expected, spec.Arguments);
+        Assert.Equal($"/s /c \"\"{path}\"\"", spec.Arguments);
     }
 
-    [Theory]
-    [InlineData("x.ps1")]
-    [InlineData("x.bat")]
-    public void For_ArgumentsAreVerbatim(string file)
+    [Fact]
+    public void For_ArgumentsAreVerbatim()
     {
-        var path = In(Dir(), file);
+        var path = In(Dir(), "x.bat");
         const string args = "start \"a b\" --x";
 
         var spec = ScriptLaunch.For(path, args);
@@ -93,12 +90,10 @@ public sealed class ScriptLaunchTests
         Assert.Contains($"\"{path}\" {args}", spec.Arguments);
     }
 
-    [Theory]
-    [InlineData("x.ps1")]
-    [InlineData("x.bat")]
-    public void For_PathWithSpacesAndAmpersand_IsQuoted(string file)
+    [Fact]
+    public void For_PathWithSpacesAndAmpersand_IsQuoted()
     {
-        var path = In(Path.Combine(Dir(), "a b & (c)"), file);
+        var path = In(Path.Combine(Dir(), "a b & (c)"), "x.bat");
 
         var spec = ScriptLaunch.For(path, "go");
 

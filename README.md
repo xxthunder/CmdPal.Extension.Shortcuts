@@ -63,6 +63,15 @@ the arguments the script was started with before, newest first, at most 10. Typi
 list, and its first entry runs the script with what was typed; Enter runs the selected entry.
 Links and programs (`.url`, `.lnk`, `.exe`) start on Enter.
 
+A script that exits with a code other than 0 keeps its window open with a line
+"`<script> exited with code <n>.`" until a key is pressed, so its error can be read; one that
+exits 0 closes its window as before. A `.ps1` runs as `pwsh -Command`, so its arguments follow
+PowerShell syntax: `"a b"` and `-Name x` work, while `$`, a backtick, `;`, `#` and single quotes
+are interpreted. A `.ps1` counts as failed when it ends with `exit <n>`, with a terminating
+error, or when PowerShell cannot parse its arguments; one that should fail on any error sets
+`$ErrorActionPreference = 'Stop'`. A `.bat` or `.cmd` that
+ends with `exit <n>` instead of `exit /b <n>` closes its window anyway.
+
 ## Development
 
 The design and the work are in the [backlog](docs/backlog/README.md), the order of the work in

@@ -10,6 +10,7 @@
 ## Table of Contents
 
 ### Open
+- [CPS-023 — uat.ps1 swaps the installed release for the build and back, keeping the settings](cps-023.md)
 - [CPS-021 — The build script's tests fail on Windows when they run under build.cs check](cps-021.md)
 - [CPS-018 — A release publishes the update to the Microsoft Store](cps-018.md)
 - [CPS-017 — Folders can be excluded in the settings](cps-017.md)

@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.1.0](https://github.com/xxthunder/CmdPal.Extension.Shortcuts/compare/v1.0.0...v1.1.0) (2026-11-30)
+
+
+### Features
+
+* **catalog:** the title shows the file's extension (CPS-016) ([a88f445](https://github.com/xxthunder/CmdPal.Extension.Shortcuts/commit/a88f445f924ddee1e416f066301660767fb31f8d))
+* **launch:** a failed .bat or .cmd keeps its window open, naming the exit code (CPS-022) ([87ef4ce](https://github.com/xxthunder/CmdPal.Extension.Shortcuts/commit/87ef4cec3f3c2abcfcf16549b594d68c59681b0e))
+* **launch:** a failed .ps1 keeps its window open, naming the exit code (CPS-022) ([7020200](https://github.com/xxthunder/CmdPal.Extension.Shortcuts/commit/7020200a561146d1fb1e51944a965109a72f75ca))
+* **release:** script attaches the Store-signed bundle to the release (CPS-019) ([c0fc07a](https://github.com/xxthunder/CmdPal.Extension.Shortcuts/commit/c0fc07af485f637a1d3365001fa57f0ebf970de4))
+* **scoop:** publish the manifest into the bucket xxthunder-scoop-apps (CPS-019) ([b1c5788](https://github.com/xxthunder/CmdPal.Extension.Shortcuts/commit/b1c57888d963c37a50d79aad30a77e64ca734300))
+* **scoop:** the repository is a scoop bucket for the Store-signed bundle (CPS-019) ([dc6b7a8](https://github.com/xxthunder/CmdPal.Extension.Shortcuts/commit/dc6b7a8586465f204fc98eaf9caf162eeb1830ed))
+* **uat:** uat.ps1 swaps the installed release for the build and back, keeping the settings (CPS-023) ([4dc414b](https://github.com/xxthunder/CmdPal.Extension.Shortcuts/commit/4dc414b79f464b7ddc66ab2599ebc06a2cca7c21))
+
+
+### Bug Fixes
+
+* **release:** hand komac gh's token, check its preconditions (CPS-019) ([3553e3d](https://github.com/xxthunder/CmdPal.Extension.Shortcuts/commit/3553e3db6c7ae416cb0e6eafcf8b40ad30ea001e))
+
 ## [1.0.0](https://github.com/xxthunder/CmdPal.Extension.Shortcuts/compare/v0.0.1...v1.0.0) (2026-11-18)
 
 
